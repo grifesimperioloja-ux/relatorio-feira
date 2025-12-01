@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Relatório Feira Pedro</title>
+<style>
+    body {
+        font-family: Arial;
+        background: #0b1a33;
+        color: white;
+        padding: 20px;
+    }
+    .box {
+        background: #11284d;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 10px #00000055;
+    }
+    input, select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        margin-top: 10px;
+        margin-bottom: 15px;
+    }
+    button {
+        width: 100%;
+        padding: 14px;
+        background: #1e4fa3;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 18px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #2c6be0;
+        cursor: pointer;
+    }
+    .venda-item {
+        padding: 10px;
+        background: #153161;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+</style>
+</head>
+<body>
+
+<h2>Relatório Feira Pedro</h2>
+
+<div class="box">
+    <button onclick="baterPonto()">🕗 Bater Ponto</button>
+    <p id="pontoInfo"></p>
+</div>
+
+<div class="box">
+    <h3>Adicionar Venda</h3>
+    
+    <label>Selecione o item:</label>
+    <select id="item">
+        <option value="Camiseta">Camiseta</option>
+        <option value="Short">Short</option>
+        <option value="Camisa de Time">Camisa de Time</option>
+        <option value="Meia">Meia</option>
+        <option value="Cueca">Cueca</option>
+    </select>
+
+    <label>Valor da venda:</label>
+    <input type="number" id="valor" placeholder="Ex: 50">
+
+    <label>Pagamento:</label>
+    <select id="pagamento">
+        <option value="PIX">PIX</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Débito">Débito</option>
+        <option value="Crédito">Crédito</option>
+    </select>
+
+    <label id="parcelasLabel" style="display:none;">Parcelas (Crédito):</label>
+    <input id="parcelas" type="number" min="1" max="12" style="display:none;" placeholder="Ex: 2">
+
+    <button onclick="addVenda()">Adicionar Venda</button>
+</div>
+
+<div class="box">
+    <h3>Vendas do Dia</h3>
+    <div id="listaVendas"></div>
+</div>
+
+<button onclick="finalizar()">Finalizar Dia</button>
+
+<script>
+let vendas = [];
+let ponto = null;
+
+document.getElementById("pagamento").addEventListener("change", () => {
+    const tipo = document.getElementById("pagamento").value;
+    if (tipo === "Crédito") {
+        document.getElementById("parcelas").style.display = "block";
+        document.getElementById("parcelasLabel").style.display = "block";
+    } else {
+        document.getElementById("parcelas").style.display = "none";
+        document.getElementById("parcelasLabel").style.display = "none";
+    }
+});
+
+function baterPonto() {
+    const agora = new Date();
+    ponto = agora.toLocaleTimeString("pt-BR");
+    document.getElementById("pontoInfo").innerText = "Ponto batido às: " + ponto;
+}
+
+function addVenda() {
+    const item = document.getElementById("item").value;
+    const valor = Number(document.getElementById("valor").value);
+    const pag = document.getElementById("pagamento").value;
+    const parcelas = document.getElementById("parcelas").value;
+
+    if (!valor) {
+        alert("Coloque o valor!");
+        return;
+    }
+
+    vendas.push({ item, valor, pag, parcelas });
+    render();
+    document.getElementById("valor").value = "";
+}
+
+function render() {
+    const div = document.getElementById("listaVendas");
+    div.innerHTML = "";
+    let total = 0;
+
+    vendas.forEach(v => {
+        total += v.valor;
+        div.innerHTML += `
+            <div class="venda-item">
+                ${v.item} — R$ ${v.valor} — ${v.pag} 
+                ${v.pag === "Crédito" ? "(" + v.parcelas + "x)" : ""}
+            </div>
+        `;
+    });
+
+    div.innerHTML += `<p><b>Total: R$ ${total}</b></p>`;
+}
+
+function finalizar() {
+    let texto = "RELATÓRIO FEIRA PEDRO\n\n";
+
+    if (ponto) texto += "Ponto batido às: " + ponto + "\n\n";
+
+    let total = 0;
+
+    vendas.forEach(v => {
+        total += v.valor;
+        texto += `${v.item} - R$ ${v.valor} - ${v.pag}`;
+        if (v.pag === "Crédito") texto += ` (${v.parcelas}x)`;
+        texto += "\n";
+    });
+
+    texto += "\nTOTAL DO DIA: R$ " + total;
+
+    const win = window.open("", "_blank");
+    win.document.write(`<pre>${texto}</pre>`);
+    win.print();
+}
+</script>
+
+</body>
+</html>
